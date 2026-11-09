@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -29,6 +30,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -38,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusOrder
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
@@ -67,21 +70,28 @@ fun Greeting(
     modifier: Modifier = Modifier
 ) {
 
-    var currentScreen by remember { mutableStateOf(0) }
+
+    var currentScreen by remember { mutableStateOf(3) }
     var frontSide by remember { mutableStateOf("") }
     var backSide by remember { mutableStateOf("") }
+    var userBackside by remember { mutableStateOf("") }
+    var index by remember { mutableStateOf(0) }
+    var currentScore by remember { mutableStateOf(0) }
+    var highScore by remember { mutableStateOf(0) }
 
-    val vocabList = remember { mutableStateListOf(
-        Vocabulary("Hallo", "Hello"),
-        Vocabulary("Bitte", "Please"),
-        Vocabulary("Danke", "Thank you"),
-        Vocabulary("Ja", "Yes"),
-        Vocabulary("Nein", "No"),
-        Vocabulary("Guten Morgen", "Good morning"),
-        Vocabulary("Auf Wiedersehen", "Goodbye"),
-        Vocabulary("Entschuldigung", "Excuse me"),
-        Vocabulary("Wie geht es dir?", "How are you?"),
-    ) }
+    val vocabList = remember {
+        mutableStateListOf(
+            Vocabulary("Hallo", "Hello"),
+            Vocabulary("Bitte", "Please"),
+            Vocabulary("Danke", "Thank you"),
+            Vocabulary("Ja", "Yes"),
+            Vocabulary("Nein", "No"),
+            Vocabulary("Guten Morgen", "Good morning"),
+            Vocabulary("Auf Wiedersehen", "Goodbye"),
+            Vocabulary("Entschuldigung", "Excuse me"),
+            Vocabulary("Wie geht es dir?", "How are you?"),
+        )
+    }
 
     when (currentScreen) {
 
@@ -108,7 +118,7 @@ fun Greeting(
                     modifier = Modifier
                         .height(100.dp)
                         .width(250.dp)
-                ){
+                ) {
                     Text(
                         text = "Vokabeln",
                         fontSize = 30.sp
@@ -135,12 +145,13 @@ fun Greeting(
             }
 
         }
-        1 ->{
+
+        1 -> {
             Column(
                 modifier = modifier
                     .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+            ) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
@@ -154,8 +165,8 @@ fun Greeting(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 
-                    items(vocabList) {vocabulary ->
-                        var isClicked by rememberSaveable() {mutableStateOf(false)}
+                    items(vocabList) { vocabulary ->
+                        var isClicked by rememberSaveable() { mutableStateOf(false) }
 
                         Card(
                             border = BorderStroke(1.5.dp, Color.Blue),
@@ -163,7 +174,8 @@ fun Greeting(
                                 containerColor = Color.Cyan
                             ),
                             elevation = CardDefaults.cardElevation(
-                                defaultElevation = 6.dp),
+                                defaultElevation = 6.dp
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth(0.9f)
                                 .height(150.dp)
@@ -171,7 +183,7 @@ fun Greeting(
                                 .clickable { isClicked = !isClicked }
                         ) {
 
-                            Box(){
+                            Box() {
 
                                 Button(
                                     onClick = {
@@ -189,12 +201,12 @@ fun Greeting(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    if (!isClicked){
+                                    if (!isClicked) {
                                         Text(
                                             text = vocabulary.frontSide,
                                             fontSize = 35.sp
                                         )
-                                    } else{
+                                    } else {
                                         Text(
                                             text = vocabulary.backSide,
                                             fontSize = 35.sp
@@ -223,7 +235,7 @@ fun Greeting(
                         )
                     }
 
-                    Spacer(modifier = Modifier.width(50.dp ))
+                    Spacer(modifier = Modifier.width(50.dp))
 
                     Button(
                         onClick = {
@@ -243,12 +255,13 @@ fun Greeting(
 
             }
         }
-        2 ->{
+
+        2 -> {
             Column(
                 modifier = modifier
                     .fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+            ) {
 
                 Spacer(modifier = Modifier.height(30.dp))
 
@@ -261,7 +274,7 @@ fun Greeting(
 
                 OutlinedTextField(
                     value = frontSide,
-                    onValueChange = {frontSide = it},
+                    onValueChange = { frontSide = it },
                     label = { Text("Vorderseite") },
                     modifier = Modifier
                         .fillMaxWidth(0.8f)
@@ -271,7 +284,7 @@ fun Greeting(
 
                 OutlinedTextField(
                     value = backSide,
-                    onValueChange = {backSide = it},
+                    onValueChange = { backSide = it },
                     label = { Text("Rückseite") },
                     modifier = Modifier
                         .fillMaxWidth(0.8f)
@@ -299,9 +312,140 @@ fun Greeting(
                 }
             }
         }
-        3 ->{
+
+        3 -> {
+
+
+            Column(
+                modifier = modifier
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                var isCorrect by remember { mutableStateOf(false) }
+                var checkButtonIsClicked by remember { mutableStateOf(false) }
+
+                var currentVocab = vocabList[index]
+
+                Spacer(modifier = Modifier.height(50.dp))
+
+                Card(
+                    border = BorderStroke(1.5.dp, Color.Blue),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.Cyan
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 6.dp
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .height(200.dp)
+                        .padding(vertical = 8.dp)
+                ) {
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "${currentVocab.frontSide}",
+                                fontSize = 40.sp
+                            )
+
+                        }
+
+                }
+
+                Card(
+                    border = BorderStroke(1.5.dp, Color.Blue),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.Cyan
+                    ),
+                    elevation = CardDefaults.cardElevation(
+                        defaultElevation = 6.dp
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth(0.9f)
+                        .height(200.dp)
+                        .padding(vertical = 8.dp)
+                ) {
+
+                    Column(
+                        modifier = Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+
+                        OutlinedTextField(
+                            value = userBackside,
+                            onValueChange = { newText -> userBackside = newText },
+                            label = { Text("Rückseite") }
+                        )
+
+                    }
+
+                }
+                Button(
+                    onClick = {
+                        if(userBackside != ""){
+                            checkButtonIsClicked = true
+                        }
+                        if (userBackside == currentVocab.backSide){
+                            isCorrect = true
+                        }
+
+                    },
+                    modifier = Modifier
+                        .width(250.dp)
+                        .height(100.dp)
+                ) {
+                    Text(
+                        text = "Überprüfen",
+                        fontSize = 30.sp
+                    )
+                }
+
+                if (checkButtonIsClicked){
+                    if (isCorrect && userBackside != ""){
+                        Text(
+                            text = "Richtig!",
+                            fontSize = 35.sp
+                        )
+                        currentScore ++
+
+                    } else if (userBackside != currentVocab.backSide && userBackside != ""){
+                        Text(
+                            text = "Falsch",
+                            fontSize = 35.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(30.dp))
+
+                    Button(
+                        onClick = {
+                            checkButtonIsClicked = false
+                            index ++
+                            userBackside = ""
+                        },
+                        modifier = Modifier
+                            .width(250.dp)
+                            .height(100.dp)
+                    ) {
+                        Text(
+                            text = "Weiter",
+                            fontSize = 30.sp
+                        )
+                    }
+                }
+
+
+
+
+            }
+
+
 
         }
-    }
 
+    }
 }
