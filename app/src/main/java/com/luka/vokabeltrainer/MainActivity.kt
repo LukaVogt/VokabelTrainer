@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.waterfallPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -40,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.focus.focusOrder
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -71,13 +73,15 @@ fun Greeting(
 ) {
 
 
-    var currentScreen by remember { mutableStateOf(3) }
+    var currentScreen by remember { mutableStateOf(0) }
     var frontSide by remember { mutableStateOf("") }
     var backSide by remember { mutableStateOf("") }
     var userBackside by remember { mutableStateOf("") }
     var index by remember { mutableStateOf(0) }
     var currentScore by remember { mutableStateOf(0) }
+    var finished by remember { mutableStateOf(false) }
     var highScore by remember { mutableStateOf(0) }
+    var highScorePassed by remember { mutableStateOf(false) }
 
     val vocabList = remember {
         mutableStateListOf(
@@ -315,32 +319,33 @@ fun Greeting(
 
         3 -> {
 
+            if (vocabList.isNotEmpty()){
 
-            Column(
-                modifier = modifier
-                    .fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                var isCorrect by remember { mutableStateOf(false) }
-                var checkButtonIsClicked by remember { mutableStateOf(false) }
-
-                var currentVocab = vocabList[index]
-
-                Spacer(modifier = Modifier.height(50.dp))
-
-                Card(
-                    border = BorderStroke(1.5.dp, Color.Blue),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color.Cyan
-                    ),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 6.dp
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .height(200.dp)
-                        .padding(vertical = 8.dp)
+                Column(
+                    modifier = modifier
+                        .fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    var isCorrect by remember { mutableStateOf(false) }
+                    var checkButtonIsClicked by remember { mutableStateOf(false) }
+
+                    var currentVocab = vocabList[index]
+
+                    Spacer(modifier = Modifier.height(50.dp))
+
+                    Card(
+                        border = BorderStroke(1.5.dp, Color.Blue),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color.Cyan
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 6.dp
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth(0.9f)
+                            .height(200.dp)
+                            .padding(vertical = 8.dp)
+                    ) {
                         Column(
                             modifier = Modifier.fillMaxSize(),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -353,98 +358,201 @@ fun Greeting(
 
                         }
 
-                }
+                    }
 
-                Card(
-                    border = BorderStroke(1.5.dp, Color.Blue),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color.Cyan
-                    ),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 6.dp
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .height(200.dp)
-                        .padding(vertical = 8.dp)
-                ) {
-
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                    Card(
+                        border = BorderStroke(1.5.dp, Color.Blue),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color.Cyan
+                        ),
+                        elevation = CardDefaults.cardElevation(
+                            defaultElevation = 6.dp
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth(0.9f)
+                            .height(200.dp)
+                            .padding(vertical = 8.dp)
                     ) {
 
-                        OutlinedTextField(
-                            value = userBackside,
-                            onValueChange = { newText -> userBackside = newText },
-                            label = { Text("Rückseite") }
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
 
-                    }
+                            OutlinedTextField(
+                                value = userBackside,
+                                onValueChange = { newText -> userBackside = newText },
+                                label = { Text("Rückseite") }
+                            )
 
-                }
-                Button(
-                    onClick = {
-                        if(userBackside != ""){
-                            checkButtonIsClicked = true
-                        }
-                        if (userBackside == currentVocab.backSide){
-                            isCorrect = true
                         }
 
-                    },
-                    modifier = Modifier
-                        .width(250.dp)
-                        .height(100.dp)
-                ) {
-                    Text(
-                        text = "Überprüfen",
-                        fontSize = 30.sp
-                    )
-                }
-
-                if (checkButtonIsClicked){
-                    if (isCorrect && userBackside != ""){
-                        Text(
-                            text = "Richtig!",
-                            fontSize = 35.sp
-                        )
-                        currentScore ++
-
-                    } else if (userBackside != currentVocab.backSide && userBackside != ""){
-                        Text(
-                            text = "Falsch",
-                            fontSize = 35.sp
-                        )
                     }
-
-                    Spacer(modifier = Modifier.height(30.dp))
-
                     Button(
                         onClick = {
-                            checkButtonIsClicked = false
-                            index ++
-                            userBackside = ""
+                            if(userBackside != ""){
+                                checkButtonIsClicked = true
+                            }
+                            if (userBackside == currentVocab.backSide){
+                                isCorrect = true
+                                currentScore = currentScore +1
+                            }
+
                         },
                         modifier = Modifier
                             .width(250.dp)
                             .height(100.dp)
                     ) {
                         Text(
-                            text = "Weiter",
+                            text = "Überprüfen",
                             fontSize = 30.sp
                         )
                     }
+
+                    if (checkButtonIsClicked){
+
+                        if (isCorrect && userBackside != ""){
+                            Text(
+                                text = "Richtig!",
+                                fontSize = 35.sp
+                            )
+
+
+                        } else if (userBackside != currentVocab.backSide && userBackside != ""){
+                            Text(
+                                text = "Falsch",
+                                fontSize = 35.sp
+                            )
+                            Text(
+                                text = "Lösung: ${currentVocab.backSide}",
+                                fontSize = 35.sp
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(30.dp))
+
+                        Button(
+                            onClick = {
+                                isCorrect = false
+                                checkButtonIsClicked = false
+                                userBackside = ""
+                                if(index < vocabList.lastIndex){
+                                    index ++
+                                }else{
+                                    finished = true
+                                }
+                                if (finished){
+                                    if (currentScore > highScore){
+                                        highScore = currentScore
+                                        highScorePassed = true
+                                    }
+
+                                    currentScreen = 4
+
+                                }
+                            },
+                            modifier = Modifier
+                                .width(250.dp)
+                                .height(100.dp)
+                        ) {
+                            Text(
+                                text = "Weiter",
+                                fontSize = 30.sp
+                            )
+                        }
+                    }
+
                 }
 
+            }else{
+                Column(
+                    modifier = modifier
+                        .fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Spacer(modifier = Modifier.height(200.dp))
+                    Text(
+                        text = "Keine Vokabeln vorhanden",
+                        fontSize = 30.sp
+                    )
 
+                    Spacer(modifier = Modifier.height(100.dp))
 
+                    Button(
+                        onClick = {
+                            currentScreen = 0
+                        },
+                        modifier = Modifier
+                            .height(100.dp)
+                            .width(200.dp)
 
+                    ) {
+                        Text(
+                            text = "zurück",
+                            fontSize = 25.sp
+                        )
+                    }
+                }
             }
 
 
 
+        }
+        4 ->{
+            Column(
+                modifier = modifier
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "Fertig!",
+                    fontSize = 45.sp
+                )
+
+                Spacer(modifier = Modifier.height(150.dp))
+
+                Text(
+                    text = "Punkte: $currentScore",
+                    fontSize = 35.sp
+                )
+
+                Spacer(modifier = Modifier.height(50.dp))
+
+                if (highScorePassed){
+                    Text(
+                        text = "Neuer Highscore!",
+                        fontSize = 40.sp
+                    )
+                }
+
+                Text(
+                    text = "Highscore: $highScore",
+                    fontSize = 35.sp
+                )
+
+                Spacer(modifier = Modifier.height(50.dp))
+
+                Button(
+                    onClick = {
+                        index = 0
+                        currentScreen = 0
+                        highScorePassed = false
+                        currentScore = 0
+                        finished = false
+                    },
+                    modifier = Modifier
+                        .height(100.dp)
+                        .width(200.dp)
+
+                ) {
+                    Text(
+                        text = "Beenden",
+                        fontSize = 25.sp
+                    )
+                }
+
+            }
         }
 
     }
