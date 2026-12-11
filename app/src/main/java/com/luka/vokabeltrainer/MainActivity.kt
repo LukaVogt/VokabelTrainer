@@ -56,13 +56,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+enum class Screen {
+    HOME,
+    VOCAB_LIST,
+    ADD_VOCAB,
+    QUIZ,
+    FINISHED
+}
+
 @Composable
 fun Greeting(
     modifier: Modifier = Modifier
 ) {
 
 
-    var currentScreen by remember { mutableStateOf(1) }
+    var currentScreen by remember { mutableStateOf(Screen.HOME) }
     var userBackside by remember { mutableStateOf("") }
     var index by remember { mutableStateOf(0) }
     var currentScore by remember { mutableStateOf(0) }
@@ -89,38 +97,38 @@ fun Greeting(
 
     when (currentScreen) {
 
-        0 -> {
+        Screen.HOME -> {
             HomeScreen(
-                onNavigateToVocabList = { currentScreen = 1},
-                onNavigateToQuiz = {currentScreen = 3},
+                onNavigateToVocabList = { currentScreen = Screen.VOCAB_LIST},
+                onNavigateToQuiz = {currentScreen = Screen.QUIZ},
                 modifier = Modifier
             )
 
         }
 
-        1 -> {
+        Screen.VOCAB_LIST -> {
             VocabScreen(
                 vocabList = vocabList,
                 onDeleteVocab = { vocabulary -> vocabList.remove(vocabulary) },
-                onNavigateToAddVocab = { currentScreen = 2 },
-                onNavigateToHomeScreen = { currentScreen = 0 },
+                onNavigateToAddVocab = { currentScreen = Screen.ADD_VOCAB },
+                onNavigateToHomeScreen = { currentScreen = Screen.HOME },
                 modifier = modifier
             )
         }
 
-        2 -> {
+        Screen.ADD_VOCAB -> {
             AddVocabScreen(
                 onAddVocab = { vocabulary -> vocabList.add(vocabulary) },
-                onNavigateToVocabList = { currentScreen = 1},
+                onNavigateToVocabList = { currentScreen = Screen.VOCAB_LIST},
                 modifier = Modifier
             )
 
         }
 
-        3 -> {
+        Screen.QUIZ -> {
             QuizScreen(
                 vocabList = vocabList,
-                onNavigateToHomeScreen = { currentScreen = 0 },
+                onNavigateToHomeScreen = { currentScreen = Screen.HOME },
                 onNavigateToFinishedScreen = { score, correct, wrong ->
                     currentScore = score
                     correctAnswer = correct
@@ -129,13 +137,13 @@ fun Greeting(
                         highScore = currentScore
                         highScorePassed = true
                     }
-                    currentScreen = 4
+                    currentScreen = Screen.FINISHED
                 },
                 modifier = Modifier
             )
 
         }
-        4 ->{
+        Screen.FINISHED ->{
             FinishedScreen(
                 currentScore = currentScore,
                 highScore = highScore,
@@ -144,7 +152,7 @@ fun Greeting(
                 wrongAnswer = wrongAnswer,
                 onNavigateToHomeScreen = {
                     index = 0
-                    currentScreen = 0
+                    currentScreen = Screen.HOME
                     highScorePassed = false
                     currentScore = 0
                     finished = false
