@@ -1,7 +1,7 @@
 package com.luka.vokabeltrainer
 
 data class Vocabulary(
-    var frontSide: String,
-    var backSide: String
+    val frontSide: String,
+    val backSide: String
 ) {
 }
