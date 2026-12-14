@@ -1,5 +1,6 @@
 package com.luka.vokabeltrainer
 
+import android.graphics.Paint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -83,15 +85,15 @@ fun Greeting(
 
     val vocabList = remember {
         mutableStateListOf(
-            Vocabulary("Hallo", "Hello"),
-            Vocabulary("Bitte", "Please"),
-            Vocabulary("Danke", "Thank you"),
-            Vocabulary("Ja", "Yes"),
-            Vocabulary("Nein", "No"),
-            Vocabulary("Guten Morgen", "Good morning"),
-            Vocabulary("Auf Wiedersehen", "Goodbye"),
-            Vocabulary("Entschuldigung", "Excuse me"),
-            Vocabulary("Wie geht es dir?", "How are you?"),
+            Vocabulary("Hallo", "Hello", "Englisch"),
+            Vocabulary("Bitte", "Please", "Englisch"),
+            Vocabulary("Danke", "Thank you", "Englisch"),
+            Vocabulary("Ja", "Yes", "Englisch"),
+            Vocabulary("Nein", "No", "Englisch"),
+            Vocabulary("Guten Morgen", "Good morning", "Englisch"),
+            Vocabulary("Auf Wiedersehen", "Goodbye", "Englisch"),
+            Vocabulary("Entschuldigung", "Excuse me", "Englisch"),
+            Vocabulary("Wie geht es dir?", "How are you?", "Englisch"),
         )
     }
 
@@ -143,6 +145,7 @@ fun Greeting(
             )
 
         }
+
         Screen.FINISHED ->{
             FinishedScreen(
                 currentScore = currentScore,
@@ -264,11 +267,14 @@ fun VocabScreen(
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
                         .height(150.dp)
-                        .padding(vertical = 8.dp)
+                        .padding(vertical = 6.dp)
                         .clickable { isClicked = !isClicked }
                 ) {
 
-                    Box() {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(0.98f)
+                    ) {
 
                         Button(
                             onClick = {
@@ -286,6 +292,7 @@ fun VocabScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
+
                             if (!isClicked) {
                                 Text(
                                     text = vocabulary.frontSide,
@@ -299,6 +306,14 @@ fun VocabScreen(
                             }
 
                         }
+
+                        Text(
+                            text = vocabulary.category,
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                        )
+
+
                     }
                 }
 
@@ -349,6 +364,7 @@ fun AddVocabScreen(
 ){
     var frontSide by remember { mutableStateOf("") }
     var backSide by remember { mutableStateOf("") }
+    var category by remember { mutableStateOf("") }
     Column(
         modifier = modifier
             .fillMaxSize(),
@@ -382,11 +398,22 @@ fun AddVocabScreen(
                 .fillMaxWidth(0.8f)
         )
 
+        Spacer(modifier = Modifier.height(30.dp))
+
+        OutlinedTextField(
+            value = category,
+            onValueChange = { category = it },
+            label = { Text("Gruppe") },
+            modifier = Modifier
+                .fillMaxWidth(0.8f)
+        )
+
+
         Spacer(modifier = Modifier.height(100.dp))
 
         Button(
             onClick = {
-                onAddVocab(Vocabulary(frontSide.trim(), backSide.trim()))
+                onAddVocab(Vocabulary(frontSide.trim(), backSide.trim(), category))
 
                 frontSide = ""
                 backSide = ""
