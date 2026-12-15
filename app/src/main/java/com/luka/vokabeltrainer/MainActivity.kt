@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luka.vokabeltrainer.Vocabulary
@@ -71,7 +72,7 @@ fun Greeting(
     modifier: Modifier = Modifier
 ) {
 
-
+    val context = LocalContext.current
     var currentScreen by remember { mutableStateOf(Screen.HOME) }
     var userBackside by remember { mutableStateOf("") }
     var index by remember { mutableStateOf(0) }
@@ -84,17 +85,22 @@ fun Greeting(
     var clickedAlready by remember { mutableStateOf(false)}
 
     val vocabList = remember {
-        mutableStateListOf(
-            Vocabulary("Hallo", "Hello", "Englisch"),
-            Vocabulary("Bitte", "Please", "Englisch"),
-            Vocabulary("Danke", "Thank you", "Englisch"),
-            Vocabulary("Ja", "Yes", "Englisch"),
-            Vocabulary("Nein", "No", "Englisch"),
-            Vocabulary("Guten Morgen", "Good morning", "Englisch"),
-            Vocabulary("Auf Wiedersehen", "Goodbye", "Englisch"),
-            Vocabulary("Entschuldigung", "Excuse me", "Englisch"),
-            Vocabulary("Wie geht es dir?", "How are you?", "Englisch"),
-        )
+        val savedVocabs = VocabularyStore.loadVocabs(context)
+        if (savedVocabs != null) {
+            mutableStateListOf(*savedVocabs.toTypedArray())
+        } else {
+            mutableStateListOf(
+                Vocabulary("Hallo", "Hello", "Englisch"),
+                Vocabulary("Bitte", "Please", "Englisch"),
+                Vocabulary("Danke", "Thank you", "Englisch"),
+                Vocabulary("Ja", "Yes", "Englisch"),
+                Vocabulary("Nein", "No", "Englisch"),
+                Vocabulary("Guten Morgen", "Good morning", "Englisch"),
+                Vocabulary("Auf Wiedersehen", "Goodbye", "Englisch"),
+                Vocabulary("Entschuldigung", "Excuse me", "Englisch"),
+                Vocabulary("Wie geht es dir?", "How are you?", "Englisch")
+            )
+        }
     }
 
     when (currentScreen) {
@@ -111,7 +117,10 @@ fun Greeting(
         Screen.VOCAB_LIST -> {
             VocabScreen(
                 vocabList = vocabList,
-                onDeleteVocab = { vocabulary -> vocabList.remove(vocabulary) },
+                onDeleteVocab = { vocabulary ->
+                    vocabList.remove(vocabulary)
+                    VocabularyStore.saveVocabs(context, vocabList)
+                },
                 onNavigateToAddVocab = { currentScreen = Screen.ADD_VOCAB },
                 onNavigateToHomeScreen = { currentScreen = Screen.HOME },
                 modifier = modifier
@@ -120,7 +129,10 @@ fun Greeting(
 
         Screen.ADD_VOCAB -> {
             AddVocabScreen(
-                onAddVocab = { vocabulary -> vocabList.add(vocabulary) },
+                onAddVocab = { vocabulary ->
+                    vocabList.add(vocabulary)
+                    VocabularyStore.saveVocabs(context, vocabList)
+                },
                 onNavigateToVocabList = { currentScreen = Screen.VOCAB_LIST},
                 modifier = Modifier
             )
